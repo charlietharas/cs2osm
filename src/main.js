@@ -40,7 +40,7 @@ Object.assign(toggles, state.toggles);
 toggles.routes = true;
 
 const GROUP_ORDER = ['display', 'areas', 'roads', 'rail', 'misc'];
-const MODE = { subway: 'Metro', train: 'Train', tram: 'Tram', bus: 'Bus', ferry: 'Ferry', other: 'Line' };
+const MODE = { subway: 'Metro', train: 'Train', tram: 'Tram', bus: 'Bus', ferry: 'Ferry', other: 'Other' };
 const MODE_PREFIX = { subway: 'M', train: 'R', tram: 'T', bus: 'B', ferry: 'F' };
 const MODE_ORDER = ['subway', 'train', 'tram', 'bus', 'ferry'];
 const modeRank = (m) => (MODE_ORDER.indexOf(m) + 1) || 99;
@@ -111,7 +111,7 @@ function renderSidebar() {
 function routesSection() {
   if (!meta || !meta.routes.length) return '';
   const byType = {};
-  for (const r of meta.routes) if (r.list.length) (byType[r.route] ||= []).push(r);
+  for (const r of meta.routes) (byType[r.route] ||= []).push(r);
   const order = ['subway', 'train', 'tram', 'bus', 'ferry'];
   const types = Object.keys(byType).sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   const sortRef = (a, b) => a.ref.localeCompare(b.ref, undefined, { numeric: true }) || a.name.localeCompare(b.name);
@@ -119,7 +119,7 @@ function routesSection() {
       <input type="checkbox" class="rtype-all" data-rtype="${t}">${MODE[t] || t} <span class="n">${byType[t].length}</span></div>
       ${byType[t].sort(sortRef).map((r) => `<div class="row route${selectedRoute === r.rid ? ' sel' : ''}"><input type="checkbox" data-rid="${r.rid}" ${hiddenRoutes.has(r.rid) ? '' : 'checked'}>
         <span class="sw sw-line" style="--c:${r.color}"></span><button class="lbl link" data-zoom-rid="${r.rid}" title="Show line">${esc(r.name)}</button>
-        <span class="n">${r.list.length}</span></div>`).join('')}</div>`).join('');
+        <span class="n">${r.list.length || ''}</span></div>`).join('')}</div>`).join('');
   const total = types.reduce((s, t) => s + byType[t].length, 0);
   return `<section class="grp${state.collapsed.includes('routes') ? ' collapsed' : ''}" data-grp="routes">
     <header><button class="caret" aria-label="collapse"></button><input type="checkbox" class="routes-all"><h3>Transit lines</h3><span class="n">${total}</span></header>
@@ -135,7 +135,7 @@ function syncGroupBoxes() {
   }
   const ra = document.querySelector('.routes-all');
   if (ra) {
-    const vis = meta.routes.filter((r) => r.list.length);
+    const vis = meta.routes;
     const on = vis.filter((r) => !hiddenRoutes.has(r.rid)).length;
     ra.checked = on === vis.length;
     ra.indeterminate = on > 0 && on < vis.length;
@@ -400,7 +400,7 @@ function routeCard(r) {
   const L = r.list;
   const rows = L.map((s, i) => {
     const term = r.shape === 'line' && (i === 0 || i === L.length - 1);
-    const others = s.x.map((rid) => meta.routes[rid]).filter((o) => o.list.length).sort(byModeThenRef);
+    const others = s.x.map((rid) => meta.routes[rid]).sort(byModeThenRef);
     const rowsByMode = [];
     for (const o of others) {
       const last = rowsByMode[rowsByMode.length - 1];
@@ -414,7 +414,7 @@ function routeCard(r) {
   }).join('');
   return `<header>${badge(r)}<div class="ttl"><h3>${esc(r.name)}</h3></div>
       <button class="x" aria-label="Close">×</button></header>
-    ${L.length ? `<ol class="diagram ${r.shape}" style="--c:${r.color}">${rows}${r.shape === 'loop' ? '<li class="loopback"></li>' : ''}</ol>` : '<p class="dim">No stops in this line.</p>'}
+    ${L.length ? `<ol class="diagram ${r.shape}" style="--c:${r.color}">${rows}${r.shape === 'loop' ? '<li class="loopback"></li>' : ''}</ol>` : ''}
 `;
 }
 

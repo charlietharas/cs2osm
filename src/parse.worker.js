@@ -277,7 +277,8 @@ function parse(text) {
           if (xy) { stops.push(xy); stopInfo.push({ xy, ...stopName(xy, ntags.get(mem.ref), stations, streets) }); }
         }
       }
-      if (!lines.length && !stops.length) continue;
+      // lines whose stops are missing from the export (ferries, air lines, …) are dropped entirely
+      if (!stopInfo.length) continue;
       const idx = routes.length;
       const color = ROUTE_COLORS[idx % ROUTE_COLORS.length];
       const { shape, seq } = fold(stopInfo);
